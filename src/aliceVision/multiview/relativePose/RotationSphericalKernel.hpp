@@ -26,8 +26,6 @@ public:
                             const camera::IntrinsicBase & camera2, 
                             const std::vector<Eigen::Vector2d> & observations1, 
                             const std::vector<Eigen::Vector2d> & observations2) 
-    : _camera1(camera1), 
-      _camera2(camera2)
     {
         for (const auto & pt : observations1)
         {
@@ -77,18 +75,19 @@ public:
     }
 
     /**
-     * @brief Get logalpha0, Alpha0 is used to make the error adaptive to the image size
+     * @brief Get logalpha0, the a contrario probability that a random observation has an error below e is alpha0 * e^dim
+     * The error is the angle between x2 and R.x1 (radians).
+     * For a random direction x2, P(angle <= e) = (1 - cos(e)) / 2 ~ e^2 / 4: alpha0 = 1/4 with dimension 2
      * @return logalpha0
      */
     double logalpha0() const
     {
-        double aerr = _camera2.pixelProbability() * 2.0; 
-        return log10(aerr);
+        return log10(0.25);
     }
 
     double errorVectorDimension() const
     {
-        return 1.0;
+        return 2.0;
     }
 
     /**
@@ -134,9 +133,6 @@ public:
     }
 
 private:
-    const camera::IntrinsicBase & _camera1;
-    const camera::IntrinsicBase & _camera2; 
-    
     std::vector<Eigen::Vector3d> _liftedObservations1;
     std::vector<Eigen::Vector3d> _liftedObservations2;
     multiview::relativePose::Rotation3PSolver _solver;
